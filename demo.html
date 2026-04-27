@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Onboarding Platform - Interactive Demo</title>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: #f5f7fa;
+        }
+        .demo-container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .login-container { 
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .login-box { 
+            background: white; padding: 40px; border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1); max-width: 400px; width: 100%;
+        }
+        .login-box h1 { margin-bottom: 10px; color: #1a202c; font-size: 28px; }
+        .login-box p { color: #718096; margin-bottom: 30px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; color: #2d3748; font-weight: 500; }
+        .form-group input { 
+            width: 100%; padding: 12px; border: 1px solid #e2e8f0;
+            border-radius: 6px; font-size: 14px;
+        }
+        .btn-primary { 
+            width: 100%; padding: 12px; background: #667eea; color: white;
+            border: none; border-radius: 6px; font-size: 16px; font-weight: 600;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .btn-primary:hover { background: #5568d3; }
+        .demo-credentials { 
+            background: #fef3c7; padding: 16px; border-radius: 8px; margin-top: 20px; font-size: 13px;
+        }
+        .demo-credentials strong { display: block; margin-bottom: 8px; color: #92400e; }
+        .demo-credentials p { margin: 4px 0; color: #78350f; }
+        .navbar { 
+            background: white; padding: 16px 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .navbar h2 { color: #1a202c; font-size: 20px; }
+        .nav-right { display: flex; align-items: center; gap: 20px; }
+        .user-info .name { font-weight: 600; color: #2d3748; }
+        .user-info .role { font-size: 12px; color: #718096; text-transform: uppercase; }
+        .btn-logout { 
+            padding: 8px 16px; background: #fc8181; color: white;
+            border: none; border-radius: 6px; cursor: pointer; font-size: 14px;
+        }
+        .welcome-section { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; padding: 40px; border-radius: 12px; margin-bottom: 30px;
+        }
+        .welcome-section h1 { font-size: 32px; margin-bottom: 10px; }
+        .welcome-section p { font-size: 16px; opacity: 0.9; }
+        .grid { 
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px; margin-bottom: 30px;
+        }
+        .card { 
+            background: white; padding: 24px; border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .card h3 { color: #1a202c; margin-bottom: 20px; font-size: 18px; }
+        .stat-card { 
+            background: white; padding: 24px; border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1); text-align: center;
+        }
+        .stat-number { font-size: 36px; font-weight: 700; color: #667eea; margin-bottom: 8px; }
+        .stat-label { color: #718096; font-size: 14px; }
+        .task-item { 
+            padding: 16px; border: 1px solid #e2e8f0; border-radius: 8px;
+            margin-bottom: 12px; display: flex; gap: 12px; align-items: flex-start;
+        }
+        .task-item.completed { background: #f0fdf4; border-color: #86efac; }
+        .task-checkbox { margin-top: 4px; width: 20px; height: 20px; cursor: pointer; }
+        .task-content { flex: 1; }
+        .task-title { font-weight: 600; color: #1a202c; margin-bottom: 4px; }
+        .task-desc { font-size: 14px; color: #718096; margin-bottom: 8px; }
+        .task-badge { 
+            display: inline-block; padding: 4px 12px; background: #e0e7ff;
+            color: #4c51bf; border-radius: 12px; font-size: 12px; font-weight: 500;
+        }
+        .chat-container { 
+            background: white; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            height: 400px; display: flex; flex-direction: column;
+        }
+        .chat-messages { flex: 1; overflow-y: auto; padding: 20px; }
+        .chat-message { margin-bottom: 16px; display: flex; flex-direction: column; }
+        .chat-message.user { align-items: flex-end; }
+        .message-bubble { 
+            max-width: 70%; padding: 12px 16px; border-radius: 12px;
+            font-size: 14px; line-height: 1.5;
+        }
+        .chat-message.user .message-bubble { background: #667eea; color: white; }
+        .chat-message.bot .message-bubble { background: #f7fafc; color: #1a202c; border: 1px solid #e2e8f0; }
+        .chat-input-container { 
+            padding: 20px; border-top: 1px solid #e2e8f0; display: flex; gap: 12px;
+        }
+        .chat-input { 
+            flex: 1; padding: 12px; border: 1px solid #e2e8f0;
+            border-radius: 8px; font-size: 14px;
+        }
+        .btn-send { 
+            padding: 12px 24px; background: #667eea; color: white;
+            border: none; border-radius: 8px; cursor: pointer; font-weight: 600;
+        }
+        .upload-area { 
+            border: 2px dashed #cbd5e0; border-radius: 8px; padding: 40px;
+            text-align: center; cursor: pointer; transition: all 0.2s;
+        }
+        .upload-area:hover { border-color: #667eea; background: #f7fafc; }
+        .table { width: 100%; border-collapse: collapse; }
+        .table thead { background: #f7fafc; }
+        .table th { padding: 12px; text-align: left; color: #2d3748; font-weight: 600; font-size: 14px; }
+        .table td { padding: 12px; border-bottom: 1px solid #e2e8f0; color: #4a5568; }
+        .status-badge { 
+            padding: 4px 12px; border-radius: 12px; font-size: 12px; font-weight: 500;
+        }
+        .status-badge.onboarding { background: #fef3c7; color: #92400e; }
+        .status-badge.active { background: #d1fae5; color: #065f46; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        function App() {
+            const [view, setView] = useState('login');
+            const [user, setUser] = useState(null);
+            const [tasks, setTasks] = useState([
+                { id: 1, title: 'Upload ID Proof', desc: 'Upload Aadhaar or Passport copy', category: 'Documents', completed: false },
+                { id: 2, title: 'Complete IT Setup', desc: 'Set up email and laptop with IT team', category: 'IT Setup', completed: false },
+                { id: 3, title: 'Policy Acknowledgment', desc: 'Read and sign company policies', category: 'Compliance', completed: false },
+                { id: 4, title: 'Team Introduction', desc: 'Meet your team members and manager', category: 'Team Integration', completed: false },
+                { id: 5, title: 'Security Training', desc: 'Complete cybersecurity awareness training', category: 'Training', completed: false },
+                { id: 6, title: 'Benefits Enrollment', desc: 'Enroll in health insurance and benefits', category: 'HR', completed: false },
+            ]);
+            const [chatMessages, setChatMessages] = useState([]);
+            const [chatInput, setChatInput] = useState('');
+
+            const handleLogin = (email) => {
+                if (email === 'hr@company.com') {
+                    setUser({ name: 'HR Admin', role: 'hr', email });
+                    setView('hr-dashboard');
+                } else {
+                    setUser({ name: 'Sarah Newbie', role: 'employee', email });
+                    setView('employee-dashboard');
+                }
+            };
+
+            const handleLogout = () => {
+                setUser(null);
+                setView('login');
+                setChatMessages([]);
+            };
+
+            const toggleTask = (id) => {
+                setTasks(tasks.map(t => 
+                    t.id === id ? { ...t, completed: !t.completed } : t
+                ));
+            };
+
+            const sendMessage = () => {
+                if (!chatInput.trim()) return;
+                setChatMessages([...chatMessages, 
+                    { type: 'user', text: chatInput },
+                    { type: 'bot', text: 'To apply for leave, log into the HR portal and navigate to Leave Management. You can submit leave requests up to 30 days in advance. Your manager will review and approve within 24 hours.' }
+                ]);
+                setChatInput('');
+            };
+
+            const completedCount = tasks.filter(t => t.completed).length;
+            const progress = Math.round((completedCount / tasks.length) * 100);
+
+            if (view === 'login') {
+                return (
+                    <div className="login-container">
+                        <div className="login-box">
+                            <h1>AI Onboarding Platform</h1>
+                            <p>Sign in to your account</p>
+                            <div className="form-group">
+                                <label>Email</label>
+                                <input type="email" id="email" placeholder="your.email@company.com" defaultValue="newbie@company.com" />
+                            </div>
+                            <div className="form-group">
+                                <label>Password</label>
+                                <input type="password" placeholder="Enter your password" defaultValue="password" />
+                            </div>
+                            <button className="btn-primary" onClick={() => handleLogin(document.getElementById('email').value)}>
+                                Sign In
+                            </button>
+                            <div className="demo-credentials">
+                                <strong>Demo Accounts:</strong>
+                                <p>👤 Employee: newbie@company.com / password</p>
+                                <p>🎯 HR Admin: hr@company.com / password</p>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (view === 'employee-dashboard') {
+                return (
+                    <div>
+                        <nav className="navbar">
+                            <h2>🚀 AI Onboarding Platform</h2>
+                            <div className="nav-right">
+                                <div className="user-info">
+                                    <div className="name">{user.name}</div>
+                                    <div className="role">{user.role}</div>
+                                </div>
+                                <button onClick={handleLogout} className="btn-logout">Logout</button>
+                            </div>
+                        </nav>
+
+                        <div className="demo-container">
+                            <div className="welcome-section">
+                                <h1>Welcome, {user.name}! 👋</h1>
+                                <p>You're {progress}% through your onboarding journey. Let's get you set up!</p>
+                            </div>
+
+                            <div className="grid">
+                                <div className="stat-card">
+                                    <div className="stat-number">{completedCount}/{tasks.length}</div>
+                                    <div className="stat-label">Tasks Completed</div>
+                                </div>
+                                <div className="stat-card">
+                                    <div className="stat-number">2</div>
+                                    <div className="stat-label">Documents Uploaded</div>
+                                </div>
+                                <div className="stat-card">
+                                    <div className="stat-number">{progress}%</div>
+                                    <div className="stat-label">Progress</div>
+                                </div>
+                            </div>
+
+                            <div className="grid">
+                                <div className="card">
+                                    <h3>📋 Your Onboarding Tasks (AI-Generated)</h3>
+                                    {tasks.map(task => (
+                                        <div key={task.id} className={`task-item ${task.completed ? 'completed' : ''}`}>
+                                            <input
+                                                type="checkbox"
+                                                className="task-checkbox"
+                                                checked={task.completed}
+                                                onChange={() => toggleTask(task.id)}
+                                            />
+                                            <div className="task-content">
+                                                <div className="task-title">{task.title}</div>
+                                                <div className="task-desc">{task.desc}</div>
+                                                <span className="task-badge">{task.category}</span>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <div className="card">
+                                    <h3>📄 Document Upload (OCR Enabled)</h3>
+                                    <div className="upload-area">
+                                        <div>📤 Click to upload documents</div>
+                                        <p style={{ fontSize: '12px', color: '#718096', marginTop: '8px' }}>
+                                            Upload ID proof, certificates, or any required documents
+                                        </p>
+                                    </div>
+                                    <p style={{ marginTop: '16px', fontSize: '14px', color: '#4a5568' }}>
+                                        ✅ Aadhaar Card - Uploaded<br/>
+                                        ✅ PAN Card - Uploaded
+                                    </p>
+                                </div>
+                            </div>
+
+                            <div className="card">
+                                <h3>💬 AI Assistant - Ask me anything!</h3>
+                                <div className="chat-container">
+                                    <div className="chat-messages">
+                                        {chatMessages.length === 0 && (
+                                            <div style={{ textAlign: 'center', color: '#718096', marginTop: '40px' }}>
+                                                Ask me about policies, leave, IT setup, or any onboarding questions!
+                                            </div>
+                                        )}
+                                        {chatMessages.map((msg, idx) => (
+                                            <div key={idx} className={`chat-message ${msg.type}`}>
+                                                <div className="message-bubble">{msg.text}</div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <div className="chat-input-container">
+                                        <input
+                                            type="text"
+                                            className="chat-input"
+                                            placeholder="Type your question..."
+                                            value={chatInput}
+                                            onChange={(e) => setChatInput(e.target.value)}
+                                            onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
+                                        />
+                                        <button onClick={sendMessage} className="btn-send">Send</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+
+            if (view === 'hr-dashboard') {
+                return (
+                    <div>
+                        <nav className="navbar">
+                            <h2>🎯 HR Admin Dashboard</h2>
+                            <div className="nav-right">
+                                <div className="user-info">
+                                    <div className="name">{user.name}</div>
+                                    <div className="role">{user.role}</div>
+                                </div>
+                                <button onClick={handleLogout} className="btn-logout">Logout</button>
+                            </div>
+                        </nav>
+
+                        <div className="demo-container">
+                            <div className="welcome-section">
+                                <h1>HR Command Center</h1>
+                                <p>Monitor and manage employee onboarding across the organization</p>
+                            </div>
+
+                            <div className="grid">
+                                <div className="stat-card">
+                                    <div className="stat-number">3</div>
+                                    <div className="stat-label">Active Onboarding</div>
+                                </div>
+                                <div className="stat-card">
+                                    <div className="stat-number">45</div>
+                                    <div className="stat-label">Tasks Completed</div>
+                                </div>
+                                <div className="stat-card">
+                                    <div className="stat-number">18</div>
+                                    <div className="stat-label">Documents Uploaded</div>
+                                </div>
+                            </div>
+
+                            <div className="card">
+                                <h3>👥 Employee Onboarding Status</h3>
+                                <table className="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Department</th>
+                                            <th>Role</th>
+                                            <th>Joining Date</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>Sarah Newbie</td>
+                                            <td>newbie@company.com</td>
+                                            <td>Engineering</td>
+                                            <td>Software Engineer</td>
+                                            <td>2024-02-01</td>
+                                            <td><span className="status-badge onboarding">onboarding</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>John Manager</td>
+                                            <td>manager@company.com</td>
+                                            <td>Engineering</td>
+                                            <td>Engineering Manager</td>
+                                            <td>2024-01-01</td>
+                                            <td><span className="status-badge active">active</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td>Alice Developer</td>
+                                            <td>alice@company.com</td>
+                                            <td>Engineering</td>
+                                            <td>Senior Engineer</td>
+                                            <td>2024-02-15</td>
+                                            <td><span className="status-badge onboarding">onboarding</span></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div className="grid">
+                                <div className="card">
+                                    <h3>🎯 AI-Powered Features</h3>
+                                    <ul style={{ lineHeight: '2', color: '#4a5568' }}>
+                                        <li>✅ Smart task generation based on role/department</li>
+                                        <li>✅ Document OCR and auto-validation</li>
+                                        <li>✅ AI chatbot for employee queries</li>
+                                        <li>✅ Real-time onboarding progress tracking</li>
+                                        <li>✅ Automated compliance checks</li>
+                                    </ul>
+                                </div>
+
+                                <div className="card">
+                                    <h3>📊 Quick Insights</h3>
+                                    <div style={{ marginTop: '20px' }}>
+                                        <div style={{ marginBottom: '16px' }}>
+                                            <div style={{ fontSize: '14px', color: '#718096', marginBottom: '4px' }}>
+                                                Onboarding Completion Rate
+                                            </div>
+                                            <div style={{ background: '#e2e8f0', height: '8px', borderRadius: '4px', overflow: 'hidden' }}>
+                                                <div style={{ background: '#667eea', height: '100%', width: '75%' }} />
+                                            </div>
+                                            <div style={{ fontSize: '12px', color: '#718096', marginTop: '4px' }}>75%</div>
+                                        </div>
+
+                                        <div>
+                                            <div style={{ fontSize: '14px', color: '#718096', marginBottom: '4px' }}>
+                                                Average Time to Complete
+                                            </div>
+                                            <div style={{ fontSize: '24px', fontWeight: '700', color: '#1a202c' }}>8 days</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                );
+            }
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
